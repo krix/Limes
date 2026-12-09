@@ -11,8 +11,8 @@ Built with **plain HTML, CSS and JavaScript**, hand-rolled low-poly models, and 
 
 The game is a static site. Host the repository folder on any static host (GitHub Pages, Netlify, itch.io, a Raspberry Pi) and open the URL.
 
-- **GitHub Pages:** once Pages is enabled for the `krix/td` repository (Settings → Pages → Deploy from branch → `main` / root), it will live at `https://krix.github.io/td/`.
-- The game uses relative paths, so it also works from a subfolder such as `https://example.com/games/strawberry/`.
+- **Play online:** <https://krix.github.io/td/> (GitHub Pages, deployed from `main` / root).
+- The game uses relative paths, so it also works from another subfolder such as `https://example.com/games/strawberry/`.
 - All assets are local. The page requires no network access after the first visit.
 
 ### Run locally
