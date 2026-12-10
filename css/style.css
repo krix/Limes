@@ -841,9 +841,11 @@ button:disabled {
 }
 .menu-screen {
   background:
-    radial-gradient(90% 70% at 50% 22%, rgba(255, 248, 231, .22) 0%, rgba(255, 248, 231, .05) 44%, rgba(47, 59, 53, .34) 100%),
-    linear-gradient(180deg, rgba(47, 59, 53, .08), rgba(47, 59, 53, .26));
-  backdrop-filter: blur(1.5px);
+    radial-gradient(100% 72% at 50% 18%, rgba(255, 248, 231, .10) 0%, rgba(47, 59, 53, .18) 52%, rgba(29, 48, 42, .62) 100%),
+    linear-gradient(180deg, rgba(31, 55, 49, .05) 0%, rgba(31, 55, 49, .18) 46%, rgba(24, 42, 37, .62) 100%),
+    url('../assets/art/menu-key.webp') center / cover no-repeat,
+    #9fd3c9;
+  backdrop-filter: blur(1px) saturate(1.08);
 }
 .pause-screen, .end-screen {
   background:

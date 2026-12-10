@@ -361,6 +361,12 @@
   let ambientTime = 0;
   let butterflies = [];
   let clouds = [];
+  let pollen = [];
+  let contactGeo = null;
+  let contactMat = null;
+
+  const PATH_RISE = 0.045;
+  const ENEMY_Y = 0.05;
 
   const raycaster = new THREE.Raycaster();
   const pointerNdc = new THREE.Vector2();
@@ -392,15 +398,15 @@
     scene = new THREE.Scene();
 
     camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.5, 120);
-    camera.position.set(0, 24, 14);
-    camera.lookAt(0, 0.35, 0.2);
+    camera.position.set(4.7, 17.3, 8.8);
+    camera.lookAt(0, 0.3, 0.45);
     camera.updateMatrixWorld(true);
 
-    const hemi = new THREE.HemisphereLight(0xeafbff, 0x6d8a55, 0.82);
+    const hemi = new THREE.HemisphereLight(0xeafbff, 0x6d8a55, 0.9);
     scene.add(hemi);
-    scene.add(new THREE.AmbientLight(0xfff8e7, 0.12));
+    scene.add(new THREE.AmbientLight(0xfff8e7, 0.14));
 
-    sunLight = new THREE.DirectionalLight(0xfff0c9, 1.18);
+    sunLight = new THREE.DirectionalLight(0xfff0c9, 1.24);
     sunLight.position.set(6.5, 15, 7.5);
     sunLight.target.position.set(0, 0, 0.4);
     sunLight.castShadow = true;
@@ -417,9 +423,13 @@
     scene.add(sunLight);
     scene.add(sunLight.target);
 
-    const fill = new THREE.DirectionalLight(0xcdeff0, 0.34);
+    const fill = new THREE.DirectionalLight(0xcdeff0, 0.46);
     fill.position.set(-8, 7, -5);
     scene.add(fill);
+
+    const rim = new THREE.DirectionalLight(0xffd9a8, 0.3);
+    rim.position.set(-3, 5, 10);
+    scene.add(rim);
 
     worldGroup = new THREE.Group();
     scene.add(worldGroup);
@@ -454,7 +464,7 @@
       minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
     });
 
-    const halfW = Math.max(Math.abs(minX), Math.abs(maxX)) + 0.45;
+    const halfW = Math.max(Math.abs(minX), Math.abs(maxX)) + 0.28;
     const lowY = minY - 0.95;
     const highY = maxY + 0.35;
     let halfH = (highY - lowY) / 2;
@@ -462,7 +472,7 @@
     let vh = Math.max(halfH * 2, (halfW * 2) / aspect);
     const vw = vh * aspect;
     // keep a little extra breathing room below the gardening board for the dock
-    cy -= vh * 0.018;
+    cy -= vh * 0.04;
 
     camera.left = -vw / 2;
     camera.right = vw / 2;
@@ -489,6 +499,41 @@
     return m;
   }
 
+  function makeGridTexture() {
+    const size = 128;
+    const cv = document.createElement('canvas');
+    cv.width = size;
+    cv.height = size;
+    const g = cv.getContext('2d');
+    g.clearRect(0, 0, size, size);
+    g.strokeStyle = 'rgba(39, 64, 45, 0.24)';
+    g.lineWidth = 2;
+    g.strokeRect(0, 0, size, size);
+    g.strokeStyle = 'rgba(255, 248, 231, 0.18)';
+    g.lineWidth = 1.5;
+    g.strokeRect(2.2, 2.2, size - 4.4, size - 4.4);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(COLS, ROWS);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function contactShadow(rx, rz) {
+    if (!contactGeo) {
+      contactGeo = new THREE.CircleGeometry(1, 20);
+      contactMat = new THREE.MeshBasicMaterial({
+        color: 0x21382b, transparent: true, opacity: 0.17, depthWrite: false
+      });
+    }
+    const m = new THREE.Mesh(contactGeo, contactMat);
+    m.rotation.x = -Math.PI / 2;
+    m.scale.set(rx, rz, 1);
+    m.renderOrder = 1;
+    return m;
+  }
+
   function buildWorld() {
     const grassTex = A.get('grass');
     const pathTex = A.get('path');
@@ -498,6 +543,48 @@
     const grassMat = new THREE.MeshLambertMaterial({ map: grassTex });
     const grass = makePlane(COLS, ROWS, grassMat, 0, 0, 0);
     boardGroup.add(grass);
+
+    // faint tiled seams keep the grid readable from the isometric angle
+    const grid = makePlane(COLS, ROWS, new THREE.MeshBasicMaterial({
+      map: makeGridTexture(), transparent: true, opacity: 0.85, depthWrite: false
+    }), 0, 0.014, 0);
+    grid.receiveShadow = false;
+    boardGroup.add(grid);
+
+    // low garden-bed rails frame the play area and give the board an edge
+    const railY = 0.075;
+    const railOuterX = COLS / 2 + 0.09;
+    const railOuterZ = ROWS / 2 + 0.09;
+    [-1, 1].forEach(s => {
+      const rail = M.box(0.16, 0.13, ROWS + 0.34, 0xb27a4f);
+      rail.position.set(s * railOuterX, railY, 0);
+      rail.receiveShadow = true;
+      boardGroup.add(rail);
+    });
+    const bottomRail = M.box(COLS + 0.34, 0.13, 0.16, 0xb27a4f);
+    bottomRail.position.set(0, railY, railOuterZ);
+    bottomRail.receiveShadow = true;
+    boardGroup.add(bottomRail);
+    const gate = 0.62;
+    const topSeg = (COLS / 2 + 0.17) - gate;
+    [-1, 1].forEach(s => {
+      const rail = M.box(topSeg, 0.13, 0.16, 0xb27a4f);
+      rail.position.set(s * (gate + topSeg / 2), railY, -railOuterZ);
+      rail.receiveShadow = true;
+      boardGroup.add(rail);
+    });
+    [[-COLS / 2 - 0.17, -railOuterZ], [COLS / 2 + 0.17, -railOuterZ],
+     [-COLS / 2 - 0.17, railOuterZ], [COLS / 2 + 0.17, railOuterZ],
+     [-gate, -railOuterZ], [gate, -railOuterZ]].forEach(p => {
+      const post = M.box(0.23, 0.28, 0.23, 0x7e5336);
+      post.position.set(p[0], 0.14, p[1]);
+      post.castShadow = true;
+      boardGroup.add(post);
+      const cap = M.box(0.3, 0.055, 0.3, 0xc49168);
+      cap.position.set(p[0], 0.3, p[1]);
+      cap.castShadow = true;
+      boardGroup.add(cap);
+    });
 
     // dark soil lip just beneath the grass
     const rim = M.box(COLS + 0.36, 0.34, ROWS + 0.36, 0x9a6848);
@@ -533,16 +620,21 @@
       boardGroup.add(chunk);
     }
 
-    // path tiles
+    // path tiles — shallow raised slabs so the trail reads as 3D
     const pathGroup = new THREE.Group();
+    const pathTopMat = new THREE.MeshLambertMaterial({ map: pathTex });
+    const pathSideMat = new THREE.MeshLambertMaterial({ color: 0xc79a6d });
+    const pathEdgeMat = new THREE.MeshLambertMaterial({ color: 0x9c6b47 });
+    const pathGeo = new THREE.BoxGeometry(1.02, 0.07, 1.02);
     CFG.pathTiles.forEach(code => {
       const parts = code.split(',');
       const c = parseInt(parts[0], 10), r = parseInt(parts[1], 10);
       if (c === CFG.goal.c && r === CFG.goal.r) return;
       const w = worldOf(c, r);
-      const mat = new THREE.MeshLambertMaterial({ map: pathTex });
-      const tile = makePlane(1.03, 1.03, mat, w.x, 0.018, w.z);
-      tile.rotation.z = Math.floor(rnd() * 4) * (Math.PI / 2);
+      const tile = new THREE.Mesh(pathGeo, [pathSideMat, pathSideMat, pathTopMat, pathEdgeMat, pathSideMat, pathSideMat]);
+      tile.position.set(w.x, 0.012, w.z);
+      tile.rotation.y = Math.floor(rnd() * 4) * (Math.PI / 2);
+      tile.receiveShadow = true;
       pathGroup.add(tile);
     });
     boardGroup.add(pathGroup);
@@ -696,6 +788,34 @@
       butterflies.push(b);
     }
 
+    // golden pollen drifting through the air
+    for (let i = 0; i < 24; i++) {
+      const mat = new THREE.SpriteMaterial({
+        map: A.get('dot'),
+        color: i % 4 === 0 ? 0xffe08a : 0xfff6d8,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false
+      });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.setScalar(randRange(0.06, 0.16));
+      const p = {
+        sprite, mat,
+        baseX: randRange(-5.2, 5.2),
+        baseY: randRange(0.3, 3.2),
+        baseZ: randRange(-6.4, 6.4),
+        phase: rnd() * TAU,
+        drift: randRange(0.18, 0.7),
+        sway: randRange(0.12, 0.42),
+        speed: randRange(0.22, 0.62),
+        baseOpacity: randRange(0.28, 0.62)
+      };
+      sprite.position.set(p.baseX, p.baseY, p.baseZ);
+      mat.opacity = p.baseOpacity;
+      decorGroup.add(sprite);
+      pollen.push(p);
+    }
+
     // soft contact shadows under the big goal
     const contact = new THREE.Mesh(new THREE.CircleGeometry(0.86, 28), new THREE.MeshBasicMaterial({ color: 0x2f3b35, transparent: true, opacity: 0.13, depthWrite: false }));
     contact.rotation.x = -Math.PI / 2;
@@ -845,8 +965,12 @@
     const model = M.buildEnemy(type, !!def.boss);
     model.scale.setScalar(def.scale || 1);
     const start = samplePath(0);
-    model.position.set(start.x, 0.02, start.z);
+    model.position.set(start.x, ENEMY_Y, start.z);
     entityGroup.add(model);
+
+    const shadow = contactShadow(def.boss ? 0.62 : 0.29, def.boss ? 0.46 : 0.22);
+    shadow.position.set(start.x, PATH_RISE + 0.006, start.z);
+    entityGroup.add(shadow);
 
     const bar = makeBar(def.boss);
     bar.sprite.visible = false;
@@ -856,14 +980,14 @@
       color: 0xc9c2ff, transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide
     }));
     ice.rotation.x = -Math.PI / 2;
-    ice.position.set(start.x, 0.035, start.z);
+    ice.position.set(start.x, PATH_RISE + 0.008, start.z);
     ice.visible = false;
     entityGroup.add(ice);
 
     const e = {
       type, def, hp, maxHp: hp,
       dist: 0, x: start.x, z: start.z,
-      model, bar, ice,
+      model, bar, ice, shadow,
       slowUntil: 0, slowMul: 1, slowed: false,
       dead: false,
       speedMul: speedMul || 1,
@@ -944,6 +1068,10 @@
       entityGroup.remove(e.ice);
       e.ice.geometry.dispose();
       e.ice.material.dispose();
+    }
+    if (e.shadow) {
+      entityGroup.remove(e.shadow);
+      e.shadow = null;
     }
   }
 
@@ -1029,12 +1157,13 @@
       e.x = p.x; e.z = p.z;
 
       const bob = e.def.flying ? Math.sin((S.time + e.phase) * 6.5) * 0.055 : Math.sin((S.time + e.phase) * 3.1) * 0.012;
-      e.model.position.set(p.x, 0.02 + (e.flyY || 0) + bob, p.z);
+      e.model.position.set(p.x, ENEMY_Y + (e.flyY || 0) + bob, p.z);
       e.model.rotation.y = p.angle;
 
       animateEnemy(e, dt);
-      e.bar.sprite.position.set(p.x, e.baseBarY + (e.flyY || 0) + bob, p.z);
-      e.ice.position.set(p.x, 0.04, p.z);
+      e.bar.sprite.position.set(p.x, e.baseBarY + 0.04 + (e.flyY || 0) + bob, p.z);
+      e.ice.position.set(p.x, PATH_RISE + 0.008, p.z);
+      e.shadow.position.set(p.x, PATH_RISE + 0.006, p.z);
 
       if (e.dist >= PATH_LEN) leakEnemy(e);
     }
@@ -1494,11 +1623,15 @@
     model.rotation.y = rnd() * 0.5 - 0.25;
     entityGroup.add(model);
 
+    const shadow = contactShadow(0.34, 0.25);
+    shadow.position.set(w.x, 0.016, w.z);
+    entityGroup.add(shadow);
+
     const tower = {
       c, r, type, level, x: w.x, z: w.z,
       cooldown: randRange(0.15, 0.5),
       invested: investedFor(type, level),
-      model,
+      model, shadow,
       born: S.time - (opts.restore ? 5 : 0),
       phase: rnd() * 8,
       anim: { squash: 0, armT: 99, pulse: 0 }
@@ -1572,6 +1705,10 @@
     S.towers.delete(key);
     entityGroup.remove(t.model);
     disposeObject(t.model);
+    if (t.shadow) {
+      entityGroup.remove(t.shadow);
+      t.shadow = null;
+    }
     emit(t.x, 0.35, t.z, { count: 12, color: 0x9fd47a, speed: 1.8, size: 0.2, life: 0.6, up: 1.3 });
     floater('+' + refund, t.x, 0.9, t.z, false);
     toast('Dug up for ' + refund + ' coins.');
@@ -1587,6 +1724,15 @@
     clouds.forEach(c => {
       c.position.x = c.userData.baseX + Math.sin(ambientTime * 0.16 + c.userData.phase) * c.userData.drift;
       c.position.y = c.userData.baseY + Math.sin(ambientTime * 0.3 + c.userData.phase) * 0.08;
+    });
+    pollen.forEach(p => {
+      const t = ambientTime * p.speed + p.phase;
+      p.sprite.position.set(
+        p.baseX + Math.sin(t) * p.drift,
+        p.baseY + Math.sin(t * 1.6 + p.phase) * p.sway,
+        p.baseZ + Math.cos(t * 0.8 + p.phase) * p.drift
+      );
+      p.mat.opacity = p.baseOpacity * (0.6 + 0.4 * Math.sin(t * 2.1 + p.phase));
     });
     butterflies.forEach((b, i) => {
       const t = ambientTime * 0.55 + b.userData.phase;
@@ -1881,6 +2027,7 @@
     S.towers.forEach(t => {
       entityGroup.remove(t.model);
       disposeObject(t.model);
+      if (t.shadow) entityGroup.remove(t.shadow);
     });
     S.towers.clear();
     S.projectiles.forEach(p => {
@@ -2622,7 +2769,7 @@
 
   const api = {
     ready: false,
-    version: '1.0.0',
+    version: '1.1.0',
     config: CFG,
     state: snapshot,
     get scene() { return scene; },

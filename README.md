@@ -1,6 +1,6 @@
 # The Last Strawberry
 
-A tiny, cheerful 3D tower defense that runs in the browser. Snails, wasps and beetles are marching on the last strawberry in a floating paper-craft garden. Plant pea shooters, melon catapults and frost flowers, then hold the line for ten waves.
+A tiny, cheerful 3D tower defense with an isometric floating-garden diorama. Snails, wasps and beetles are marching on the last strawberry in a floating paper-craft garden. Plant pea shooters, melon catapults and frost flowers, then hold the line for ten waves.
 
 Built with **plain HTML, CSS and JavaScript**, hand-rolled low-poly models, and a local copy of **three.js r128**. No build step, no bundler, no CDN.
 
@@ -61,7 +61,7 @@ js/assets.js             texture loading and cache
 js/game.js               engine: world, combat, waves, UI, save, audio, debug API
 js/three.min.js          local three.js r128
 js/pwa.js                service worker registration, update + install prompts
-assets/                  textures, fonts, favicon
+assets/                  textures, generated menu art, fonts, favicon
 icons/                   PWA icons (192, 512, maskable, Apple touch)
 tools/gen_assets.py      deterministic PIL asset generator
 docs/                    README screenshots
@@ -82,7 +82,7 @@ After changing shipped files, bump `CACHE_VERSION` in `sw.js` (for example `tls-
 
 ## Development notes
 
-- **Assets:** image generation was unavailable during development, so every raster asset (grass, path, plot, particle sprites, grain, icons) is drawn deterministically by `tools/gen_assets.py` with Pillow. Run `python tools/gen_assets.py` to regenerate them.
+- **Assets:** the menu key art (`assets/art/menu-key.webp`) was generated with the Cloudflare Workers AI image model (FLUX.1 schnell) during the 1.1 update. Textures, particle sprites and icons are drawn deterministically by `tools/gen_assets.py` with Pillow. Run `python tools/gen_assets.py` to regenerate the raster set.
 - **Debug API:** `window.__TLS` exposes `state()`, `startNewRun()`, `place()`, `upgrade()`, `sell()`, `nextWave()`, `advance(seconds)`, `pause()`, `resume()`, `setSpeed(1|2)` and `autoPlay()`. `autoPlay()` runs a scripted bot through all ten waves synchronously and returns a summary; it is used for balance regression checks.
 - **Offline:** the service worker precaches the app shell, three.js, fonts, textures and icons. Navigations fall back to the cached `index.html`. The install handler never calls `skipWaiting`, so updates stay under the player's control.
 - **Save data:** `tls.save.v1` (run progress), `tls.best.v1` (best wave), `tls.sound.v1` (sound preference).

@@ -6,7 +6,7 @@
    ============================================================ */
 'use strict';
 
-const CACHE_VERSION = 'tls-v1.0.0';
+const CACHE_VERSION = 'tls-v1.1.0';
 const CACHE_NAME = CACHE_VERSION;
 
 const PRECACHE = [
@@ -23,6 +23,7 @@ const PRECACHE = [
   'assets/fonts/baloo2-latin.woff2',
   'assets/fonts/nunito-latin.woff2',
   'assets/favicon.png',
+  'assets/art/menu-key.webp',
   'assets/tex/grass.png',
   'assets/tex/path.png',
   'assets/tex/plot.png',
