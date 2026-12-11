@@ -1,6 +1,6 @@
 // Service Worker: legt alle Spieldateien beim ersten Besuch in den Cache,
 // danach läuft Limes komplett offline. Bei Änderungen VERSION erhöhen.
-const VERSION = 'limes-v2';
+const VERSION = 'limes-v3';
 const FILES = [
   './',
   './index.html',
@@ -11,10 +11,10 @@ const FILES = [
   './vendor/three/addons/utils/BufferGeometryUtils.js',
   './fonts/cinzel-latin-600-normal.woff2',
   './fonts/cinzel-latin-800-normal.woff2',
-  './fonts/alegreya-sans-latin-400-normal.woff2',
-  './fonts/alegreya-sans-latin-500-normal.woff2',
-  './fonts/alegreya-sans-latin-700-normal.woff2',
-  './fonts/alegreya-sans-latin-800-normal.woff2',
+  './fonts/cinzel-latin-700-normal.woff2',
+  './fonts/cinzel-decorative-latin-700-normal.woff2',
+  './fonts/cinzel-decorative-latin-900-normal.woff2',
+  './fonts/marcellus-latin-400-normal.woff2',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',

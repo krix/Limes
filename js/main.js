@@ -140,7 +140,8 @@ const TREES={
 
 /* ---------- Kastell ---------- */
 const fires=[],banners=[];
-const banTex=canvasTex(64,96,(x)=>{x.fillStyle='#9a1f17';x.fillRect(0,0,64,96);x.strokeStyle='#e3b95e';x.lineWidth=3;x.strokeRect(6,6,52,70);x.fillStyle='#e3b95e';x.font='bold 16px serif';x.textAlign='center';x.fillText('SPQR',32,40);x.beginPath();x.arc(32,58,8,0,7);x.fill();x.fillStyle='#9a1f17';x.clearRect(0,80,64,16);x.beginPath();for(let i=0;i<4;i++){x.moveTo(i*16,80);x.lineTo(i*16+8,95);x.lineTo(i*16+16,80)}x.fill()});
+const drawBan=(x)=>{x.clearRect(0,0,64,96);x.fillStyle='#9a1f17';x.fillRect(0,0,64,96);x.strokeStyle='#e3b95e';x.lineWidth=3;x.strokeRect(6,6,52,70);x.fillStyle='#e3b95e';x.font="700 15px Cinzel, serif";x.textAlign='center';x.fillText('SPQR',32,40);x.beginPath();x.arc(32,58,8,0,7);x.fill();x.fillStyle='#9a1f17';x.clearRect(0,80,64,16);x.beginPath();for(let i=0;i<4;i++){x.moveTo(i*16,80);x.lineTo(i*16+8,95);x.lineTo(i*16+16,80)}x.fill()};
+const banTex=canvasTex(64,96,drawBan);document.fonts?.load('700 16px Cinzel').then(()=>{drawBan(banTex.image.getContext('2d'));banTex.needsUpdate=true}).catch(()=>{});
 const banMat=new THREE.MeshStandardMaterial({map:banTex,side:THREE.DoubleSide,transparent:true,alphaTest:.5,roughness:.8});
 function banner(parent,x,y,z,s=1,ry=0){const pole=M([P(Cyl(.04,.04,2.2*s,5),'#5a3d24',[0,1.1*s,0]),P(Box(.9*s,.05,.05),'#5a3d24',[0,2.1*s,0]),P(Ico(.08*s),'#e3b95e',[0,2.25*s,0])]);pole.position.set(x,y,z);pole.rotation.y=ry;parent.add(pole);
  const b=new THREE.Mesh(new THREE.PlaneGeometry(.85*s,1.27*s),banMat);b.position.set(0,2.1*s-.65*s,.02);b.castShadow=true;pole.add(b);banners.push(b);return pole}

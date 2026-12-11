@@ -71,7 +71,7 @@ js/main.js            Spiel: Szene, Modelle, Karte, Logik, Eingabe, Ton
 sw.js                 Service Worker (Offline-Cache)
 manifest.webmanifest  PWA-Manifest
 vendor/three/         three.js r170 (MIT) und BufferGeometryUtils
-fonts/                Cinzel und Alegreya Sans (SIL OFL)
+fonts/                Cinzel, Cinzel Decorative und Marcellus (SIL OFL)
 icons/                App-Icons
 ```
 
