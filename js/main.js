@@ -116,7 +116,7 @@ const roadY=(x,z)=>Math.abs(x-riverX(z))<3.9?.3:0;
  tm.onBeforeCompile=sh=>{sh.uniforms.uG={value:TX.grass};sh.uniforms.uD={value:TX.dirt};
   sh.vertexShader='varying vec2 vTP;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vTP=(modelMatrix*vec4(transformed,1.)).xz;');
   sh.fragmentShader='uniform sampler2D uG,uD;varying vec2 vTP;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-  float gm=clamp((vColor.g-vColor.r)*9.,0.,1.);vec3 dg=texture2D(uG,vTP*.11).rgb,dd=texture2D(uD,vTP*.14).rgb;diffuseColor.rgb*=mix(dd,dg,gm)*2.;`)};
+  float gm=clamp((vColor.g-vColor.r)*9.,0.,1.);vec3 dg=texture2D(uG,vTP*.07).rgb,dd=texture2D(uD,vTP*.09).rgb;diffuseColor.rgb*=mix(dd,dg,gm)*2.;`)};
  const t=new THREE.Mesh(g,tm);t.receiveShadow=true;scene.add(t);
 }
 // Wasser
@@ -160,7 +160,7 @@ const TREES={
  for(let k=0;k<400&&rocks.length<70;k++){const x=-60+srand()*120,z=-44+srand()*88,dp=pathDist(x,z);if(dp<2.4||(Math.abs(x)<23&&Math.abs(z)<15)||Math.max(Math.abs(x-FX),Math.abs(z-FZ))<7.5)continue;rocks.push({x,y:H(x,z,dp),z,r:srand()*6,s:.4+srand()*1.1,b:.8+srand()*.3})}
  inst(P(new THREE.DodecahedronGeometry(1),'#8d8a7c',[0,0,0],[0,0,0],[1,.7,1]),rocks);for(const o of rocks)BLOCK.push({x:o.x,z:o.z,r:o.s});
  const tuft=G([P(Cone(.07,.55,3),'#6f9a3a',[0,.27,0],[0,0,.15]),P(Cone(.07,.45,3),'#82ab45',[.08,.22,.05],[.2,0,-.3]),P(Cone(.06,.5,3),'#5e8a32',[-.07,.25,-.04],[-.2,0,.3])]);
- for(let k=0;k<7000&&grass.length<3200;k++){const x=-50+srand()*100,z=-38+srand()*76,dp=pathDist(x,z);if(dp<1.8||Math.abs(x-riverX(z))<2.6||Math.max(Math.abs(x-FX),Math.abs(z-FZ))<6)continue;grass.push({x,y:H(x,z,dp),z,r:srand()*6,s:.7+srand()*.8,b:.75+srand()*.4})}
+ for(let k=0;k<7000&&grass.length<1800;k++){const x=-50+srand()*100,z=-38+srand()*76,dp=pathDist(x,z);if(dp<1.8||Math.abs(x-riverX(z))<2.6||Math.max(Math.abs(x-FX),Math.abs(z-FZ))<6)continue;grass.push({x,y:H(x,z,dp),z,r:srand()*6,s:.7+srand()*.8,b:.75+srand()*.4})}
  inst(tuft,grass,false,windMat(.16));
  for(let k=0;k<3000&&flowers.length<500;k++){const x=-30+srand()*62,z=-22+srand()*44,dp=pathDist(x,z);if(dp<2||Math.abs(x-riverX(z))<3)continue;flowers.push({x,y:H(x,z,dp)+.32,z,s:.6+srand()*.6,b:1})}
  const fl=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.08,0),new THREE.MeshStandardMaterial({flatShading:true,roughness:.6}),flowers.length);
