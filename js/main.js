@@ -75,10 +75,12 @@ VC.onBeforeCompile=sh=>{sh.uniforms.uAtlas={value:TX.atlas};
  dwp=instanceMatrix*dwp;nm=nm*mat3(instanceMatrix);
  #endif
  vWP=(modelMatrix*dwp).xyz;vWN=normalize(nm*objectNormal);`);
- sh.fragmentShader='uniform sampler2D uAtlas;varying float vMid;varying vec3 vWP;varying vec3 vWN;\nvec3 atl(vec2 uv,vec2 o){vec2 f=fract(uv);return textureGrad(uAtlas,o+.5*(.015+.97*f),dFdx(uv)*.485,dFdy(uv)*.485).rgb;}\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
- if(vMid>.5){float id=vMid-1.;vec2 o=vec2(mod(id,2.),1.-floor(id*.5+.01))*.5;float sc=id<.5?.42:id<1.5?.55:id<2.5?.75:.5;
+ sh.fragmentShader='uniform sampler2D uAtlas;varying float vMid;varying vec3 vWP;varying vec3 vWN;\nvec3 atl(vec2 uv,vec2 o,vec2 gx,vec2 gy){vec2 f=fract(uv);return textureGrad(uAtlas,o+.5*(.015+.97*f),gx*.485,gy*.485).rgb;}\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ {float id=max(floor(vMid+.5)-1.,0.);vec2 o=vec2(mod(id,2.),1.-floor(id*.5+.01))*.5;float sc=id<.5?.42:id<1.5?.55:id<2.5?.75:.5;
+  vec3 dx=dFdx(vWP)*sc,dy=dFdy(vWP)*sc;
   vec3 w=pow(abs(normalize(vWN)),vec3(4.));w/=w.x+w.y+w.z;vec3 p=vWP*sc;
-  vec3 d=atl(p.zy,o)*w.x+atl(p.xz,o)*w.y+atl(p.xy,o)*w.z;diffuseColor.rgb*=d*2.;}`)};
+  vec3 d=atl(p.zy,o,dx.zy,dy.zy)*w.x+atl(p.xz,o,dx.xz,dy.xz)*w.y+atl(p.xy,o,dx.xy,dy.xy)*w.z;
+  diffuseColor.rgb*=mix(vec3(1.),d*2.,step(.5,vMid));}`)};
 const GHOST=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,transparent:true,opacity:.5,depthWrite:false});
 function M(parts,shadow=true){const m=new THREE.Mesh(mergeGeometries(parts),VC);m.castShadow=shadow;m.receiveShadow=true;return m}
 const Box=(w,h,d)=>new THREE.BoxGeometry(w,h,d),Cyl=(a,b,h,s=8)=>new THREE.CylinderGeometry(a,b,h,s),Cone=(r,h,s=8)=>new THREE.ConeGeometry(r,h,s),Ico=(r,d=0)=>new THREE.IcosahedronGeometry(r,d);
