@@ -76,7 +76,7 @@ VC.onBeforeCompile=sh=>{sh.uniforms.uAtlas={value:TX.atlas};
  #endif
  vWP=(modelMatrix*dwp).xyz;vWN=normalize(nm*objectNormal);`);
  sh.fragmentShader='uniform sampler2D uAtlas;varying float vMid;varying vec3 vWP;varying vec3 vWN;\nvec3 atl(vec2 uv,vec2 o){vec2 f=fract(uv);return textureGrad(uAtlas,o+.5*(.015+.97*f),dFdx(uv)*.485,dFdy(uv)*.485).rgb;}\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
- if(vMid>.5){float id=vMid-1.;vec2 o=vec2(mod(id,2.),floor(id*.5+.01))*.5;float sc=id<.5?.42:id<1.5?.55:id<2.5?.75:.5;
+ if(vMid>.5){float id=vMid-1.;vec2 o=vec2(mod(id,2.),1.-floor(id*.5+.01))*.5;float sc=id<.5?.42:id<1.5?.55:id<2.5?.75:.5;
   vec3 w=pow(abs(normalize(vWN)),vec3(4.));w/=w.x+w.y+w.z;vec3 p=vWP*sc;
   vec3 d=atl(p.zy,o)*w.x+atl(p.xz,o)*w.y+atl(p.xy,o)*w.z;diffuseColor.rgb*=d*2.;}`)};
 const GHOST=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,transparent:true,opacity:.5,depthWrite:false});
@@ -157,7 +157,7 @@ const TREES={
   const o={x,y:H(x,z,dp)-.05,z,r:srand()*6.28,s:.8+srand()*.7,b:.8+srand()*.35};L[t].push(o);BLOCK.push({x,z,r:o.s*{pine:1.15,oak:1.3,cypress:.55}[t]})}
  const treeMat=windMat(.022);window.__treeMat=treeMat;for(const t in L)inst(TREES[t],L[t],true,treeMat);
  // ein paar Zypressen und Felsen im Spielfeld als Hindernisse
- for(let k=0;k<400&&rocks.length<70;k++){const x=-60+srand()*120,z=-44+srand()*88,dp=pathDist(x,z);if(dp<2.4||(Math.abs(x)<23&&Math.abs(z)<15))continue;rocks.push({x,y:H(x,z,dp),z,r:srand()*6,s:.4+srand()*1.1,b:.8+srand()*.3})}
+ for(let k=0;k<400&&rocks.length<70;k++){const x=-60+srand()*120,z=-44+srand()*88,dp=pathDist(x,z);if(dp<2.4||(Math.abs(x)<23&&Math.abs(z)<15)||Math.max(Math.abs(x-FX),Math.abs(z-FZ))<7.5)continue;rocks.push({x,y:H(x,z,dp),z,r:srand()*6,s:.4+srand()*1.1,b:.8+srand()*.3})}
  inst(P(new THREE.DodecahedronGeometry(1),'#8d8a7c',[0,0,0],[0,0,0],[1,.7,1]),rocks);for(const o of rocks)BLOCK.push({x:o.x,z:o.z,r:o.s});
  const tuft=G([P(Cone(.07,.55,3),'#6f9a3a',[0,.27,0],[0,0,.15]),P(Cone(.07,.45,3),'#82ab45',[.08,.22,.05],[.2,0,-.3]),P(Cone(.06,.5,3),'#5e8a32',[-.07,.25,-.04],[-.2,0,.3])]);
  for(let k=0;k<7000&&grass.length<3200;k++){const x=-50+srand()*100,z=-38+srand()*76,dp=pathDist(x,z);if(dp<1.8||Math.abs(x-riverX(z))<2.6||Math.max(Math.abs(x-FX),Math.abs(z-FZ))<6)continue;grass.push({x,y:H(x,z,dp),z,r:srand()*6,s:.7+srand()*.8,b:.75+srand()*.4})}
@@ -198,13 +198,10 @@ function banner(parent,x,y,z,s=1,ry=0){const pole=M([P(Cyl(.04,.04,2.2*s,5),'#5a
  for(const [x,z] of [[-1,-1],[1,-1],[-1,1],[1,1]]){p.push(P(Box(2.3,4.2,2.3),st2,[x*S/2,2.1,z*S/2]),P(Box(2.5,.25,2.5),st,[x*S/2,4.2,z*S/2]),P(Cone(2.0,1.6,4),roof,[x*S/2,5.1,z*S/2],[0,Math.PI/4,0]),P(Box(.32,.5,.06),'#2a1d14',[x*S/2,3,z*S/2+z*1.16]),P(Box(.06,.5,.32),'#2a1d14',[x*S/2+x*1.16,3,z*S/2]))}
  for(const z of [-1.9,1.9]){p.push(P(Box(1.9,3.8,1.9),st2,[-S/2,1.9,z]),P(Cone(1.6,1.3,4),roof,[-S/2,4.45,z],[0,Math.PI/4,0]),P(Box(.06,.5,.3),'#2a1d14',[-S/2-.96,2.8,z]))}
  p.push(P(Box(1.2,.9,2.4),st2,[-S/2,3.1,0]),P(Box(.12,2.5,1.1),'#4a301b',[-S/2-.15,1.25,-.62],[0,.5,0]),P(Box(.12,2.5,1.1),'#4a301b',[-S/2-.15,1.25,.62],[0,-.5,0]));
- p.push(P(Box(4.2,2,3.2),'#e4d8bf',[1.3,1,0]),P(Cone(3.05,1.3,4),roof,[1.3,2.65,0],[0,Math.PI/4,0],[1,1,.78]));
- for(let k=0;k<4;k++)p.push(P(Cyl(.14,.14,1.9,8),'#efe6d2',[-.85,.95,-1.2+k*.8]));
- for(const z of [-3.3,3.3]){p.push(P(Box(6.5,1.4,1.5),'#d9cbb0',[.6,.7,z]),P(Cone(4.7,.8,4),roof,[.6,1.8,z],[0,Math.PI/4,0],[1,1,.24]))}
  p.push(P(Cyl(.35,.45,.9,8),'#6a5a48',[-S/2-1.3,.45,-2.1]),P(Cyl(.35,.45,.9,8),'#6a5a48',[-S/2-1.3,.45,2.1]));
  g.add(M(p));scene.add(g);
  fires.push(new THREE.Vector3(FX-S/2-1.3,1.0,FZ-2.1),new THREE.Vector3(FX-S/2-1.3,1.0,FZ+2.1));
- banner(g,-S/2-.95,3.8,-1.9,1,-Math.PI/2);banner(g,-S/2-.95,3.8,1.9,1,-Math.PI/2);banner(g,S/2,4.3,-S/2,1.1,-Math.PI/2);banner(g,1.3,3.2,0,1.2,-Math.PI/2);
+ banner(g,-S/2-.95,3.8,-1.9,1,-Math.PI/2);banner(g,-S/2-.95,3.8,1.9,1,-Math.PI/2);banner(g,S/2,4.3,-S/2,1.1,-Math.PI/2);
 }
 
 /* ---------- Modelle: Legionär, Türme, Germanen ---------- */
