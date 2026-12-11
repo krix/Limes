@@ -1,6 +1,6 @@
 // Service Worker: legt alle Spieldateien beim ersten Besuch in den Cache,
 // danach läuft Limes komplett offline. Bei Änderungen VERSION erhöhen.
-const VERSION = 'limes-v4';
+const VERSION = 'limes-v5';
 const FILES = [
   './',
   './index.html',

@@ -115,6 +115,7 @@ function ribbon(pts,w,y,mat,uvs=1){const pos=[],uv=[],idx=[];let L=0;
  ribbon(dense.filter(p=>p.x>-15.8),3.3,.03,new THREE.MeshStandardMaterial({color:'#6f6250',roughness:1}));
  ribbon(dense.filter(p=>p.x<-22.6),2.4,.03,new THREE.MeshStandardMaterial({color:'#7d6443',roughness:1}));}
 
+const BLOCK=[];
 /* ---------- Landschaft: Bäume, Gras, Felsen, Palisade, Brücke ---------- */
 function inst(geo,list,shadow=true,mat=VC){const m=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((o,i)=>{_m.compose(_v.set(o.x,o.y,o.z),_q.setFromEuler(_e.set(o.rx||0,o.r||0,o.rz||0)),_s.setScalar(o.s||1));if(o.sy)_s.y*=o.sy;m.setMatrixAt(i,_m);m.setColorAt(i,_c.setHSL(o.hue??0,0,1).multiplyScalar(o.b||1))});m.castShadow=shadow;m.receiveShadow=true;scene.add(m);return m}
 const G=a=>mergeGeometries(a);
@@ -128,11 +129,11 @@ const TREES={
   const west=x<-22.5;if(inPlay&&!west)continue;if(!west&&srand()<.45)continue;
   const dp=pathDist(x,z);if(dp<3.6||Math.abs(x-riverX(z))<3.4||Math.max(Math.abs(x-FX),Math.abs(z-FZ))<8.5)continue;
   const t=west?(srand()<.82?'pine':'oak'):(srand()<.5?'cypress':srand()<.75?'oak':'pine');
-  L[t].push({x,y:H(x,z,dp)-.05,z,r:srand()*6.28,s:.8+srand()*.7,b:.8+srand()*.35})}
+  const o={x,y:H(x,z,dp)-.05,z,r:srand()*6.28,s:.8+srand()*.7,b:.8+srand()*.35};L[t].push(o);BLOCK.push({x,z,r:o.s*{pine:1.15,oak:1.3,cypress:.55}[t]})}
  const treeMat=windMat(.022);window.__treeMat=treeMat;for(const t in L)inst(TREES[t],L[t],true,treeMat);
  // ein paar Zypressen und Felsen im Spielfeld als Hindernisse
  for(let k=0;k<400&&rocks.length<70;k++){const x=-60+srand()*120,z=-44+srand()*88,dp=pathDist(x,z);if(dp<2.4||(Math.abs(x)<23&&Math.abs(z)<15))continue;rocks.push({x,y:H(x,z,dp),z,r:srand()*6,s:.4+srand()*1.1,b:.8+srand()*.3})}
- inst(P(new THREE.DodecahedronGeometry(1),'#8d8a7c',[0,0,0],[0,0,0],[1,.7,1]),rocks);
+ inst(P(new THREE.DodecahedronGeometry(1),'#8d8a7c',[0,0,0],[0,0,0],[1,.7,1]),rocks);for(const o of rocks)BLOCK.push({x:o.x,z:o.z,r:o.s});
  const tuft=G([P(Cone(.07,.55,3),'#6f9a3a',[0,.27,0],[0,0,.15]),P(Cone(.07,.45,3),'#82ab45',[.08,.22,.05],[.2,0,-.3]),P(Cone(.06,.5,3),'#5e8a32',[-.07,.25,-.04],[-.2,0,.3])]);
  for(let k=0;k<7000&&grass.length<3200;k++){const x=-50+srand()*100,z=-38+srand()*76,dp=pathDist(x,z);if(dp<1.8||Math.abs(x-riverX(z))<2.6||Math.max(Math.abs(x-FX),Math.abs(z-FZ))<6)continue;grass.push({x,y:H(x,z,dp),z,r:srand()*6,s:.7+srand()*.8,b:.75+srand()*.4})}
  inst(tuft,grass,false,windMat(.16));
@@ -300,10 +301,12 @@ function sfx(k){const n=performance.now();if(lastS[k]&&n-lastS[k]<60)return;last
 /* ---------- Spielfeld-Raster ---------- */
 const GX0=-22,GZ0=-14,NX=21,NZ=14,TS=2,tiles=[];
 for(let i=0;i<NX;i++)for(let j=0;j<NZ;j++){const x=GX0+TS*(i+.5),z=GZ0+TS*(j+.5);tiles.push({i,j,x,z,ok:pathDist(x,z)>2.3&&Math.abs(x-riverX(z))>3.0&&Math.hypot(x-riverX(4)-3.4,z-4)>2.2,tower:null})}
+let nBlk=0;for(const b of BLOCK)for(const t of tiles){if(!t.ok)continue;const dx=Math.max(Math.abs(b.x-t.x)-1,0),dz=Math.max(Math.abs(b.z-t.z)-1,0);if(Math.hypot(dx,dz)<b.r){t.ok=false;nBlk++}}
 const tileAt=(x,z)=>{const i=Math.floor((x-GX0)/TS),j=Math.floor((z-GZ0)/TS);return i>=0&&j>=0&&i<NX&&j<NZ?tiles[i*NZ+j]:null};
 // Zypressen-Gruppen und Felsen als Hindernisse im Feld
 {const obs=[];seed=99;for(let k=0;k<60&&obs.length<9;k++){const t=tiles[Math.floor(srand()*tiles.length)];if(!t.ok||pathDist(t.x,t.z)<3.4||t.x<-14)continue;t.ok=false;obs.push(t)}
- const cy=[],rk=[];obs.forEach((t,n)=>{if(n%2){for(let q=0;q<3;q++)cy.push({x:t.x+rand(-.5,.5),y:0,z:t.z+rand(-.5,.5),r:rand(0,6),s:rand(.7,1),b:rand(.85,1.1)})}else{rk.push({x:t.x,y:0,z:t.z,r:rand(0,6),s:.8,b:1},{x:t.x+.6,y:0,z:t.z+.4,r:1,s:.45,b:.9})}});
+ const cy=[],rk=[];obs.forEach((t,n)=>{if(n%2){for(let q=0;q<3;q++)cy.push({x:t.x+rand(-.3,.3),y:0,z:t.z+rand(-.3,.3),r:rand(0,6),s:rand(.65,.9),b:rand(.85,1.1)})}else{rk.push({x:t.x,y:0,z:t.z,r:rand(0,6),s:.8,b:1},{x:t.x+.6,y:0,z:t.z+.4,r:1,s:.45,b:.9})}});
+ for(const c of cy)for(const t of tiles){if(t.ok&&Math.max(Math.abs(c.x-t.x),Math.abs(c.z-t.z))<1+c.s*.6)t.ok=false}
  inst(TREES.cypress,cy,true,window.__treeMat);inst(P(new THREE.DodecahedronGeometry(1),'#9a9584',[0,0,0],[0,0,0],[1,.65,1]),rk)}
 const gridLines=(()=>{const v=[];for(const t of tiles)if(t.ok){const a=t.x-.95,b=t.x+.95,c=t.z-.95,d=t.z+.95;v.push(a,.06,c,b,.06,c,b,.06,c,b,.06,d,b,.06,d,a,.06,d,a,.06,d,a,.06,c)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#fff6dc',transparent:true,opacity:.22}));l.visible=false;scene.add(l);return l})();
@@ -426,7 +429,7 @@ function updBirds(dt){for(const b of birds){b.a+=b.sp*dt;b.f+=dt*(9+Math.sin(b.a
 const cardsEl=$('#cards');
 cardsEl.innerHTML=Object.entries(TW).map(([k,T])=>`<button class="card" data-k="${k}" title="${T.desc}"><kbd>${T.key}</kbd><img alt="" src="${thumbs[k]}"><b>${T.name}</b><span class="cost"><i class="coin"></i>${T.cost}</span></button>`).join('');
 cardsEl.addEventListener('click',ev=>{const b=ev.target.closest('.card');if(b)setBuild(buildType===b.dataset.k?null:b.dataset.k)});
-function setBuild(k){if(k&&state.gold<TW[k].cost)return;buildType=k;select(null);gridLines.visible=!!k;if(ghost){scene.remove(ghost);ghost=null}
+function setBuild(k){if(k&&state.gold<TW[k].cost)return;if(pend)clearPend();buildType=k;select(null);gridLines.visible=!!k;if(ghost){scene.remove(ghost);ghost=null}
  if(k){const m=MK[k](1);m.g.traverse(o=>{if(o.isMesh){o.material=GHOST;o.castShadow=false}});ghost=m.g;ghost.visible=false;scene.add(ghost)}
  else{hl.visible=false;ring.visible=false}
  for(const b of cardsEl.children)b.classList.toggle('sel',b.dataset.k===k)}
@@ -445,7 +448,7 @@ function ui(){$('#gold').textContent=state.gold;$('#lives').textContent=state.li
  for(const b of cardsEl.children)b.disabled=state.gold<TW[b.dataset.k].cost;
  const g=$('#go'),left=state.q.length+enemies.filter(e=>!e.dead).length,canEarly=state.running&&!state.q.length&&state.wave<state.maxWave;
  g.disabled=(state.running&&!canEarly)||state.over;g.innerHTML=canEarly?`Welle ${state.wave+1}<span>früh rufen +${clearBonus()+15}</span>`:state.running?`Welle ${state.wave}<span>${left} Feinde</span>`:`Welle ${state.wave+1}<span>starten (Leertaste)</span>`;
- if(selected)select(selected)}
+ if(selected)select(selected);if(pend&&buildType)$('#cOk').disabled=state.gold<TW[buildType].cost}
 function floatText(txt,pos,cls){const el=document.createElement('div');el.className='ft '+cls;el.textContent=txt;$('#fts').appendChild(el);floats.push({el,p:pos.clone().setY(pos.y+2),t:0})}
 function updFloats(dt){for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;f.p.y+=dt*1.4;_v.copy(f.p).project(camera);
  f.el.style.transform=`translate(${(_v.x*.5+.5)*innerWidth-12}px,${(-_v.y*.5+.5)*innerHeight}px)`;f.el.style.opacity=1-f.t;if(f.t>=1){f.el.remove();floats.splice(i,1)}}}
@@ -469,18 +472,24 @@ canvas.addEventListener('pointermove',e=>{const pp=ptrs.get(e.pointerId);if(pp){
 function endPtr(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=0;if(drag&&!drag.moved&&drag.btn===0&&ptrs.size===0){updHover(e.clientX,e.clientY);click()}if(ptrs.size===0)drag=null}
 canvas.addEventListener('pointerup',endPtr);canvas.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null;pinch=0});
 canvas.addEventListener('wheel',e=>{e.preventDefault();cam.dist=clamp(cam.dist*Math.exp(e.deltaY*.0012),16,70)},{passive:false});
-function updHover(x,y){const g=groundAt(x,y);hover=g?tileAt(g.x,g.z):null;
+let pend=null;
+function showPend(t){pend=t;const T=TW[buildType];ghost.visible=true;ghost.position.set(t.x,0,t.z);showRing(t.x,t.z,T.lv[0].range);hl.visible=true;hl.position.set(t.x,.07,t.z);hl.material.color.set('#9fe06a');
+ const c=$('#confirm');c.hidden=false;const b=$('#cOk');b.innerHTML=`${T.name} bauen <span class="cc"><i class="coin"></i>${T.cost}</span>`;b.disabled=state.gold<T.cost;hint(false)}
+function clearPend(){pend=null;$('#confirm').hidden=true;if(ghost)ghost.visible=false;if(buildType){ring.visible=false;hl.visible=false}}
+function confirmPend(){if(!pend||!buildType)return;const t=pend;clearPend();if(placeTower(buildType,t)){if(state.gold<TW[buildType].cost)setBuild(null)}}
+function updConfirm(){if(!pend)return;_v.set(pend.x,3.2,pend.z).project(camera);const c=$('#confirm');const w=c.offsetWidth,h=c.offsetHeight,x=clamp((_v.x*.5+.5)*innerWidth-w/2,8,innerWidth-w-8),y=clamp((-_v.y*.5+.5)*innerHeight-h,64,innerHeight-h-140);c.style.transform=`translate(${x}px,${y}px)`}
+function updHover(x,y){const g=groundAt(x,y);hover=g?tileAt(g.x,g.z):null;if(pend)return;
  if(buildType&&hover){const ok=hover.ok&&!hover.tower&&state.gold>=TW[buildType].cost;hl.visible=true;hl.position.set(hover.x,.07,hover.z);hl.material.color.set(ok?'#9fe06a':'#e0574a');
   ghost.visible=hover.ok&&!hover.tower;ghost.position.set(hover.x,0,hover.z);showRing(hover.x,hover.z,TW[buildType].lv[0].range)}
  else{hl.visible=false;if(ghost)ghost.visible=false;if(buildType)ring.visible=false}}
 function click(){if(!state.started||state.over)return;const t=hover;
- if(buildType){if(t&&placeTower(buildType,t)){hint(false);if(state.gold<TW[buildType].cost)setBuild(null);else updHover(drag?.x??0,drag?.y??0)}return}
+ if(buildType){if(t&&t.ok&&!t.tower){if(pend===t)confirmPend();else showPend(t)}else{clearPend();if(t&&!t.ok){hl.visible=true;hl.position.set(t.x,.07,t.z);hl.material.color.set('#e0574a')}}return}
  select(t&&t.tower?t.tower:null)}
 addEventListener('keydown',e=>{if(!state.started)return;const k=e.key.toLowerCase();
- if(k===' '){e.preventDefault();startWave()}else if('1234'.includes(k)&&k){setBuild(Object.keys(TW)[+k-1])}else if(k==='p'){$('#pause').click()}else if(k==='t'&&selected&&!TW[selected.type].aura){$('#sMode').click()}else if(k==='escape'){setBuild(null);select(null)}
+ if(k===' '){e.preventDefault();startWave()}else if('1234'.includes(k)&&k){setBuild(Object.keys(TW)[+k-1])}else if(k==='p'){$('#pause').click()}else if(k==='t'&&selected&&!TW[selected.type].aura){$('#sMode').click()}else if(k==='enter'&&pend){confirmPend()}else if(k==='escape'&&pend){clearPend()}else if(k==='escape'){setBuild(null);select(null)}
  else if(k==='u'&&selected)upgrade(selected);else if(k==='f')$('#spd').click();else if(k==='m')$('#mute').click();
  else if(k==='q')cam.yaw+=.15;else if(k==='e')cam.yaw-=.15});
-$('#go').onclick=startWave;
+$('#go').onclick=startWave;$('#cOk').onclick=confirmPend;$('#cNo').onclick=clearPend;
 $('#spd').onclick=()=>{state.speed=state.speed===1?2:state.speed===2?3:1;$('#spd').textContent=state.speed+'×'};
 $('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'Ton aus':'Ton an'};
 $('#sUp').onclick=()=>upgrade(selected);$('#sSell').onclick=()=>sell(selected);
@@ -507,11 +516,11 @@ function frame(){const raw=Math.min(clock.getDelta(),.05);time+=raw;
  windU.value=time;updBirds(raw);
  if(!state.paused){const cx=cam.tx,cz=cam.tz;if(Math.random()<raw*6)glow.add(cx+rand(-22,22),rand(.4,4),cz+rand(-16,16),rand(-.25,.25),rand(-.05,.1),rand(-.25,.25),rand(3,5),rand(.035,.055),pick(['#8a8466','#94875e']),0,.05);
   if(Math.random()<raw*6){const z=rand(-20,20);glow.add(riverX(z)+rand(-2,2),-.35,z,0,0,0,rand(.15,.3),rand(.05,.09),'#ffffff',0,0)}}
- updCam(raw);updFloats(raw);composer.render();requestAnimationFrame(frame)}
+ updCam(raw);updFloats(raw);updConfirm();composer.render();requestAnimationFrame(frame)}
 function setQ(q){Q=q;try{localStorage.setItem('limes-q',q)}catch(e){}renderer.setPixelRatio(Math.min(devicePixelRatio,QS[Q].pr));const sz=QS[Q].shadow;sun.shadow.mapSize.set(sz,sz);sun.shadow.map?.dispose();sun.shadow.map=null;resize();$('#gfx').textContent=Q==='high'?'Grafik: Hoch':'Grafik: Niedrig'}
 $('#gfx').onclick=()=>setQ(Q==='high'?'low':'high');$('#gfx').textContent=Q==='high'?'Grafik: Hoch':'Grafik: Niedrig';
 requestAnimationFrame(frame);
-if(location.hostname==='localhost'||location.hostname==='127.0.0.1')window.__limes={state,sell,effStat,towers,enemies,placeTower,tiles,startWave,cam,PLEN,step,upgrade,dust,glow};
+if(location.hostname==='localhost'||location.hostname==='127.0.0.1')window.__limes={screen:(x,z)=>{const v=new THREE.Vector3(x,0,z).project(camera);return{x:(v.x*.5+.5)*innerWidth,y:(-v.y*.5+.5)*innerHeight}},state,nBlk,showPend,confirmPend,sell,effStat,towers,enemies,placeTower,tiles,startWave,cam,PLEN,step,upgrade,dust,glow};
 }
 
 if('serviceWorker' in navigator&&location.protocol!=='file:'){addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}

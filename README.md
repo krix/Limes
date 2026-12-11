@@ -31,7 +31,7 @@ Seite über HTTPS öffnen, dann im Browsermenü „Zum Startbildschirm hinzufüg
 | Drehen | Rechte Maustaste ziehen, `Q` / `E` | – |
 | Zoomen | Mausrad | Zwei Finger |
 | Turm wählen | `1` bis `4` oder Karte unten | Karte unten antippen |
-| Turm bauen | Feld neben der Straße anklicken | Feld antippen |
+| Turm bauen | Feld anklicken (Vorschau), dann „bauen“, erneuter Klick oder `Enter` | Feld antippen (Vorschau), dann „bauen“ antippen |
 | Turm aufwerten | Turm anklicken, dann `U` oder Knopf | Turm antippen |
 | Welle starten oder früh rufen | `Leertaste` | Knopf unten rechts |
 | Zielwahl des Turms | Turm anklicken, dann `T` oder Knopf | Turm antippen |
