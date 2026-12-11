@@ -38,10 +38,11 @@
     <button class="mode" id="sMode" title="Zielwahl (T)"></button>
     <div class="row"><button class="up" id="sUp"></button><button id="sSell"></button></div>
   </div>
-  <div id="hint">Wähle unten einen Turm, tippe ein Feld neben der Straße und bestätige</div>
+  <div id="hint" style="opacity:0">Wähle unten einen Turm, tippe ein Feld neben der Straße und bestätige</div>
   <div id="confirm" hidden><button id="cOk" class="ok"></button><button id="cNo" class="no" title="Abbrechen (Esc)">✕</button></div>
   <div class="bar"><div id="cards" style="display:flex;gap:8px"></div><button id="go" class="go">Welle 1<span>starten (Leertaste)</span></button></div>
 </div>
+<div id="upd" hidden><span><b>Neue Fassung bereit</b> <small id="updV"></small></span><button id="updGo">Jetzt aktualisieren</button><button id="updLater" title="Später">✕</button></div>
 <div class="ov" id="title"><div class="box">
   <h1>LIMES</h1>
   <div class="sub">Germania Superior, 162 n. Chr.</div>
@@ -49,12 +50,14 @@
   <div class="legend"><span><b>Ziehen</b> verschiebt</span><span><b>Rechts ziehen</b> dreht</span><span><b>Mausrad</b> zoomt</span><span><b>1–4</b> Türme</span><span><b>P</b> Pause</span></div>
   <button class="go" id="start">Zur Grenze</button>
   <div class="best" id="best"></div>
+  <div class="ver" id="ver"></div>
 </div></div>
 <div class="ov" id="end" hidden><div class="box">
   <h2 id="eT"></h2><p id="eP"></p>
   <div class="row2"><button class="go" id="endless" hidden>Endlos weiter</button><button class="go" id="again">Nochmal</button></div>
 </div></div>
 
+<script src="version.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -69,11 +69,16 @@ Ist die letzte Gruppe einer Welle auf dem Feld, kann die nächste Welle früh ge
 index.html            Seite, HUD und Overlays
 css/style.css         Gestaltung
 js/main.js            Spiel: Szene, Modelle, Karte, Logik, Eingabe, Ton
-sw.js                 Service Worker (Offline-Cache)
+sw.js                 Service Worker (Offline-Cache, Update-Erkennung)
+version.js            Versionsnummer
 manifest.webmanifest  PWA-Manifest
 vendor/three/         three.js r170 (MIT) und BufferGeometryUtils
 fonts/                Cinzel, Cinzel Decorative und Marcellus (SIL OFL)
 icons/                App-Icons
 ```
 
-Nach Änderungen an Dateien in `sw.js` die `VERSION` erhöhen, damit installierte Clients die neue Fassung laden.
+## Versionen und Updates
+
+Die Versionsnummer steht nur in `version.js`. Nach jeder Änderung dort erhöhen. Der Service Worker erkennt die neue Fassung (er prüft beim Start, alle 15 Minuten und beim Zurückkehren in die App), lädt sie im Hintergrund und das Spiel blendet „Neue Fassung bereit · Jetzt aktualisieren“ ein. Die aktuelle Version steht auf dem Startbildschirm.
+
+Neue Dateien müssen zusätzlich in die Liste `FILES` in `sw.js`.

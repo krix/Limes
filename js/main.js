@@ -523,4 +523,17 @@ requestAnimationFrame(frame);
 if(location.hostname==='localhost'||location.hostname==='127.0.0.1')window.__limes={screen:(x,z)=>{const v=new THREE.Vector3(x,0,z).project(camera);return{x:(v.x*.5+.5)*innerWidth,y:(-v.y*.5+.5)*innerHeight}},state,nBlk,showPend,confirmPend,sell,effStat,towers,enemies,placeTower,tiles,startWave,cam,PLEN,step,upgrade,dust,glow};
 }
 
-if('serviceWorker' in navigator&&location.protocol!=='file:'){addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+/* ---------- Version und Updates ---------- */
+{const $=s=>document.querySelector(s);
+let wantReload=false;const VER=self.LIMES_VERSION||'?';$('#ver').textContent='Version '+VER;
+function showUpdate(w){if(!w)return;const u=$('#upd');fetch('version.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const v=(t.match(/'([\d.]+)'/)||[])[1];if(v&&v!==VER)$('#updV').textContent='Version '+v})
+ .catch(()=>{});u.hidden=false;$('#updGo').onclick=()=>{$('#updGo').disabled=true;$('#updGo').textContent='Lädt …';wantReload=true;w.postMessage('skipWaiting')}}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){addEventListener('load',async()=>{try{
+ const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+ if(reg.waiting&&navigator.serviceWorker.controller)showUpdate(reg.waiting);
+ reg.addEventListener('updatefound',()=>{const w=reg.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)showUpdate(w)})});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(wantReload){wantReload=false;location.reload()}});
+ const check=()=>reg.update().catch(()=>{});setInterval(check,15*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+}catch(e){}})}
+$('#updLater').onclick=()=>{$('#upd').hidden=true};
+}
