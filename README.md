@@ -74,6 +74,7 @@ version.js            Versionsnummer
 manifest.webmanifest  PWA-Manifest
 vendor/three/         three.js r170 (MIT) und BufferGeometryUtils
 fonts/                Cinzel, Cinzel Decorative und Marcellus (SIL OFL)
+tex/                  Texturen und Titelbild (mit FLUX.2 [klein] generiert)
 icons/                App-Icons
 ```
 
@@ -82,3 +83,7 @@ icons/                App-Icons
 Die Versionsnummer steht nur in `version.js`. Nach jeder Änderung dort erhöhen. Der Service Worker erkennt die neue Fassung (er prüft beim Start, alle 15 Minuten und beim Zurückkehren in die App), lädt sie im Hintergrund und das Spiel blendet „Neue Fassung bereit · Jetzt aktualisieren“ ein. Die aktuelle Version steht auf dem Startbildschirm.
 
 Neue Dateien müssen zusätzlich in die Liste `FILES` in `sw.js`.
+
+## Lizenzhinweis Grafiken
+
+Die Texturen in `tex/` und die App-Icons in `icons/` wurden lokal mit FLUX.2 [klein] 9B erzeugt und fallen unter die FLUX Non-Commercial License: nur für nicht-kommerzielle Nutzung.

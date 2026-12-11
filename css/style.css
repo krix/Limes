@@ -76,6 +76,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .ft{position:absolute;left:0;top:0;font:800 17px var(--head);color:#ffd86a;text-shadow:0 1px 3px #000;pointer-events:none;will-change:transform}
 .ft.red{color:#ff7a5a}
 .ov{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 60%,rgba(30,14,6,.25),rgba(22,10,4,.82));padding:20px;z-index:5}
+#title{background:radial-gradient(ellipse at 50% 50%,rgba(25,10,4,.3),rgba(18,8,3,.78)),url(../tex/keyart.webp) center/cover #1b120d}
 .ov[hidden]{display:none}
 .box{text-align:center;max-width:560px}
 .box h1{font:900 clamp(60px,14vw,124px)/1 var(--disp);margin:0;letter-spacing:.08em;background:var(--goldtxt);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #5a2f0c) drop-shadow(0 8px 26px rgba(0,0,0,.7))}

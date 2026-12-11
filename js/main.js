@@ -57,8 +57,28 @@ function P(g,color,p=[0,0,0],r=[0,0,0],s=[1,1,1]){
  g.applyMatrix4(_m.compose(_v.set(...p),_q.setFromEuler(_e.set(...r)),_s.set(...s)));
  const c=new THREE.Color(color),n=g.attributes.position.count,a=new Float32Array(n*3);
  for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}
- g.setAttribute('color',new THREE.BufferAttribute(a,3));return g}
+ g.setAttribute('color',new THREE.BufferAttribute(a,3));
+ const id=MID[c.getHexString()]||0;g.setAttribute('mid',new THREE.BufferAttribute(new Float32Array(n).fill(id),1));return g}
+/* Materialkennung je Farbe: 1 Stein, 2 Holz, 3 Dachziegel, 4 Putz (Detailtexturen aus FLUX.2) */
+const MID={};for(const [id,l] of [[1,'a3967e d1c2a2 bba988 cbbd9f b9ab8f c4b493 a99c84 9c9078 9f927b b8a37a bdb39f 8d8a7c 9a9584'],[2,'7b5634 55391f 7a5636 5a3d24 6a4a2e 523822 6e4b2f 77553a 6b4b33 8b6440 5c4426 8a6a3a 4a301b a5874f 6b4a2a 5b3d26 64452b'],[3,'b4512f'],[4,'e4d8bf d9cbb0 e2d6bd efe6d2 d8cfbb']])for(const h of l.split(' '))MID[new THREE.Color('#'+h).getHexString()]=id;
+const texL=new THREE.TextureLoader();
+function ltex(url,srgb,rep=true){const cv=document.createElement('canvas');cv.width=cv.height=2;const cx=cv.getContext('2d');cx.fillStyle=srgb?'#8a8478':'#808080';cx.fillRect(0,0,2,2);const t=new THREE.Texture(cv);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.needsUpdate=true;
+ texL.load(url,img=>{t.image=img.image;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=4;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true});
+ if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+const TX={atlas:ltex('tex/atlas.webp',false,false),grass:ltex('tex/grass.webp',false),dirt:ltex('tex/dirt.webp',false),paving:ltex('tex/paving.webp',true)};
 const VC=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.86});
+VC.customProgramCacheKey=()=>'vc-detail';
+VC.onBeforeCompile=sh=>{sh.uniforms.uAtlas={value:TX.atlas};
+ sh.vertexShader='attribute float mid;varying float vMid;varying vec3 vWP;varying vec3 vWN;\n'+sh.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+ vMid=mid;vec4 dwp=vec4(transformed,1.);mat3 nm=mat3(modelMatrix);
+ #ifdef USE_INSTANCING
+ dwp=instanceMatrix*dwp;nm=nm*mat3(instanceMatrix);
+ #endif
+ vWP=(modelMatrix*dwp).xyz;vWN=normalize(nm*objectNormal);`);
+ sh.fragmentShader='uniform sampler2D uAtlas;varying float vMid;varying vec3 vWP;varying vec3 vWN;\nvec3 atl(vec2 uv,vec2 o){vec2 f=fract(uv);return textureGrad(uAtlas,o+.5*(.015+.97*f),dFdx(uv)*.485,dFdy(uv)*.485).rgb;}\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ if(vMid>.5){float id=vMid-1.;vec2 o=vec2(mod(id,2.),floor(id*.5+.01))*.5;float sc=id<.5?.42:id<1.5?.55:id<2.5?.75:.5;
+  vec3 w=pow(abs(normalize(vWN)),vec3(4.));w/=w.x+w.y+w.z;vec3 p=vWP*sc;
+  vec3 d=atl(p.zy,o)*w.x+atl(p.xz,o)*w.y+atl(p.xy,o)*w.z;diffuseColor.rgb*=d*2.;}`)};
 const GHOST=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,transparent:true,opacity:.5,depthWrite:false});
 function M(parts,shadow=true){const m=new THREE.Mesh(mergeGeometries(parts),VC);m.castShadow=shadow;m.receiveShadow=true;return m}
 const Box=(w,h,d)=>new THREE.BoxGeometry(w,h,d),Cyl=(a,b,h,s=8)=>new THREE.CylinderGeometry(a,b,h,s),Cone=(r,h,s=8)=>new THREE.ConeGeometry(r,h,s),Ico=(r,d=0)=>new THREE.IcosahedronGeometry(r,d);
@@ -92,7 +112,12 @@ const roadY=(x,z)=>Math.abs(x-riverX(z))<3.9?.3:0;
   const dr=Math.abs(x-riverX(z));if(dr<3.6)c.lerp(sand,(1-sstep(2.4,3.6,dr))*.8);if(h<-.35)c.lerp(mud,.85);
   col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}
  g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
- const t=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95}));t.receiveShadow=true;scene.add(t);
+ const tm=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95});
+ tm.onBeforeCompile=sh=>{sh.uniforms.uG={value:TX.grass};sh.uniforms.uD={value:TX.dirt};
+  sh.vertexShader='varying vec2 vTP;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vTP=(modelMatrix*vec4(transformed,1.)).xz;');
+  sh.fragmentShader='uniform sampler2D uG,uD;varying vec2 vTP;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  float gm=clamp((vColor.g-vColor.r)*9.,0.,1.);vec3 dg=texture2D(uG,vTP*.11).rgb,dd=texture2D(uD,vTP*.14).rgb;diffuseColor.rgb*=mix(dd,dg,gm)*2.;`)};
+ const t=new THREE.Mesh(g,tm);t.receiveShadow=true;scene.add(t);
 }
 // Wasser
 const water=new THREE.Mesh((()=>{const g=new THREE.PlaneGeometry(6.4,110,8,140);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setX(i,p.getX(i)+riverX(p.getZ(i)));return g})(),
@@ -111,7 +136,7 @@ function ribbon(pts,w,y,mat,uvs=1){const pos=[],uv=[],idx=[];let L=0;
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
  const m=new THREE.Mesh(g,mat);m.receiveShadow=true;scene.add(m);return m}
 {const dense=curve.getSpacedPoints(900);
- ribbon(dense.filter(p=>p.x>-15.8),2.7,.045,new THREE.MeshStandardMaterial({map:roadTex,roughness:.92}));
+ ribbon(dense.filter(p=>p.x>-15.8),2.7,.045,new THREE.MeshStandardMaterial({map:TX.paving,roughness:.9,color:'#fff0d8'}));
  ribbon(dense.filter(p=>p.x>-15.8),3.3,.03,new THREE.MeshStandardMaterial({color:'#6f6250',roughness:1}));
  ribbon(dense.filter(p=>p.x<-22.6),2.4,.03,new THREE.MeshStandardMaterial({color:'#7d6443',roughness:1}));}
 
