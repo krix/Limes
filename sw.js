@@ -1,6 +1,6 @@
 // Service Worker: legt alle Spieldateien beim ersten Besuch in den Cache,
 // danach läuft Limes komplett offline. Bei Änderungen VERSION erhöhen.
-const VERSION = 'limes-v3';
+const VERSION = 'limes-v4';
 const FILES = [
   './',
   './index.html',
@@ -9,6 +9,16 @@ const FILES = [
   './js/main.js',
   './vendor/three/three.module.min.js',
   './vendor/three/addons/utils/BufferGeometryUtils.js',
+  './vendor/three/addons/postprocessing/EffectComposer.js',
+  './vendor/three/addons/postprocessing/RenderPass.js',
+  './vendor/three/addons/postprocessing/ShaderPass.js',
+  './vendor/three/addons/postprocessing/MaskPass.js',
+  './vendor/three/addons/postprocessing/Pass.js',
+  './vendor/three/addons/postprocessing/UnrealBloomPass.js',
+  './vendor/three/addons/postprocessing/OutputPass.js',
+  './vendor/three/addons/shaders/CopyShader.js',
+  './vendor/three/addons/shaders/LuminosityHighPassShader.js',
+  './vendor/three/addons/shaders/OutputShader.js',
   './fonts/cinzel-latin-600-normal.woff2',
   './fonts/cinzel-latin-800-normal.woff2',
   './fonts/cinzel-latin-700-normal.woff2',

@@ -4,7 +4,7 @@ Ein 3D-Tower-Defense-Spiel am römischen Grenzwall. Germanische Krieger überque
 
 ![Kampf an der Furt](docs/kampf.webp)
 
-Gebaut mit **HTML, CSS und JavaScript** und **three.js r170**. Alle Modelle sind prozedural im Code erzeugt (Low-Poly, flach schattiert), es gibt keine Build-Pipeline und keine externen Assets. Das Spiel ist eine **PWA** und läuft nach dem ersten Besuch offline.
+Gebaut mit **HTML, CSS und JavaScript** und **three.js r170**. Alle Modelle sind prozedural im Code erzeugt (Low-Poly, flach schattiert), dazu Bloom, Himmelsreflexionen, Wind in Gras und Bäumen und weiche Schatten. Es gibt keine Build-Pipeline und keine externen Assets. Auf Touch-Geräten und schwächeren Rechnern startet das Spiel automatisch mit niedriger Grafikstufe (geringere Auflösung, kleinere Schattenkarte, Bloom in halber Auflösung). Das Spiel ist eine **PWA** und läuft nach dem ersten Besuch offline.
 
 ## Spielen
 
@@ -38,6 +38,7 @@ Seite über HTTPS öffnen, dann im Browsermenü „Zum Startbildschirm hinzufüg
 | Pause | `P` | Knopf oben rechts |
 | Tempo 1× / 2× / 3× | `F` | Knopf oben rechts |
 | Ton an/aus | `M` | Knopf oben rechts |
+| Grafikqualität Hoch/Niedrig | Knopf oben rechts | Knopf oben rechts |
 
 ## Türme
 
