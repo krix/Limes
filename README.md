@@ -1,94 +1,72 @@
-# The Last Strawberry
+# Limes
 
-A tiny, cheerful 3D tower defense with an isometric floating-garden diorama. Snails, wasps and beetles are marching on the last strawberry in a floating paper-craft garden. Plant pea shooters, melon catapults and frost flowers, then hold the line for ten waves.
+Ein 3D-Tower-Defense-Spiel am römischen Grenzwall. Germanische Krieger überqueren den Grenzfluss, brechen durch die Palisade und marschieren über die Römerstraße auf das Kastell zu. Du baust Türme entlang der Straße und hältst fünfzehn Wellen lang stand.
 
-Built with **plain HTML, CSS and JavaScript**, hand-rolled low-poly models, and a local copy of **three.js r128**. No build step, no bundler, no CDN.
+![Kampf an der Furt](docs/kampf.webp)
 
-![Main menu](docs/menu.webp)
-![The garden under attack](docs/game.webp)
+Gebaut mit **HTML, CSS und JavaScript** und **three.js r170**. Alle Modelle sind prozedural im Code erzeugt (Low-Poly, flach schattiert), es gibt keine Build-Pipeline und keine externen Assets. Das Spiel ist eine **PWA** und läuft nach dem ersten Besuch offline.
 
-## Play
+## Spielen
 
-The game is a static site. Host the repository folder on any static host (GitHub Pages, Netlify, itch.io, a Raspberry Pi) and open the URL.
+Das Spiel ist eine statische Seite. Den Repository-Ordner auf einen beliebigen statischen Host legen (zum Beispiel GitHub Pages: Settings → Pages → Branch `main`, Ordner `/`) und die URL öffnen. Alle Pfade sind relativ, Unterordner funktionieren also auch.
 
-- **Play online:** <https://krix.github.io/td/> (GitHub Pages, deployed from `main` / root).
-- The game uses relative paths, so it also works from another subfolder such as `https://example.com/games/strawberry/`.
-- All assets are local. The page requires no network access after the first visit.
+### Lokal starten
 
-### Run locally
+Service Worker brauchen `http://localhost` oder HTTPS. Direkt aus dem Dateisystem geöffnet lädt der Browser die ES-Module nicht.
 
-Service workers (and therefore offline play) need `http://localhost` or HTTPS. Opening `index.html` from the file system will still render the game, but install/offline support stays off.
-
-```powershell
-# from the repository root
+```sh
 python -m http.server 8123 --bind 127.0.0.1
-# then open http://127.0.0.1:8123/
+# dann http://127.0.0.1:8123/ öffnen
 ```
 
-Any equivalent static server works (`npx serve .`, `php -S localhost:8123`, etc.).
+### Auf dem Handy installieren
 
-### Install on a phone
+Seite über HTTPS öffnen, dann im Browsermenü „Zum Startbildschirm hinzufügen“ (iOS: Teilen-Menü). Das Spiel startet im Vollbild.
 
-1. Open the hosted URL in Chrome (Android) or Safari (iOS).
-2. Use **Add to Home Screen** / **Install app**.
-3. Launch it from the home screen — it opens standalone, in portrait, and works offline.
+## Steuerung
 
-## How to play
+| Aktion | Maus / Tastatur | Touch |
+| --- | --- | --- |
+| Karte verschieben | Linke Maustaste ziehen | Ein Finger ziehen |
+| Drehen | Rechte Maustaste ziehen, `Q` / `E` | – |
+| Zoomen | Mausrad | Zwei Finger |
+| Turm wählen | `1` `2` `3` oder Karte unten | Karte unten antippen |
+| Turm bauen | Feld neben der Straße anklicken | Feld antippen |
+| Turm aufwerten | Turm anklicken, dann `U` oder Knopf | Turm antippen |
+| Welle starten | `Leertaste` | Knopf unten rechts |
+| Tempo 1× / 2× / 3× | `F` | Knopf oben rechts |
+| Ton an/aus | `M` | Knopf oben rechts |
 
-1. Pick a plant in the bottom tray, then tap a grassy plot. The path and the strawberry tile cannot be built on.
-2. Press **Next wave** when you are ready. You earn coins for every pest defeated.
-3. Tap a planted tower to open its panel. Each tower can be upgraded twice or dug up for part of its cost.
-4. Keep the strawberry alive for all ten waves. The Queen Wasp arrives with wave 10.
+## Türme
 
-| Plant | Role |
+| Turm | Kosten | Stärke |
+| --- | --- | --- |
+| **Sagittarii** (Bogenschützen) | 60 | Schnell, billig, schwach gegen Schilde |
+| **Scorpio** (Ballista) | 110 | Bolzen durchschlagen mehrere Gegner, große Reichweite |
+| **Onager** (Katapult) | 160 | Brandgeschosse mit Flächenschaden, Mindestreichweite |
+
+Jeder Turm hat drei Stufen. Verkaufen bringt 70 % der Investition zurück.
+
+## Gegner
+
+| Gegner | Eigenschaft |
 | --- | --- |
-| Pea Shooter | Cheap, fast single shots |
-| Melon Catapult | Slow lobbed shots with splash damage |
-| Frost Flower | Slows every pest in range |
+| **Krieger** | Standard |
+| **Berserker** | Schnell, wenig Leben |
+| **Schildwall** | Langsam, viel Leben, Pfeile prallen größtenteils ab |
+| **Häuptling** | Boss in jeder fünften Welle, kostet 5 Leben |
 
-**Controls:** mouse or touch. Top bar shows coins, strawberry lives and the current wave. Pause and 2× speed sit top-right. The game auto-pauses when the tab or app goes to the background, and progress is saved between waves; the menu offers **Continue run** after a reload.
+## Aufbau
 
-## Project layout
-
-```text
-index.html               DOM shell, HUD, menus, script order
-manifest.webmanifest     PWA metadata
-sw.js                    versioned offline cache + manual update
-css/style.css            visual system, portrait/notch layout
-js/config.js             EVERY gameplay stat: grid, path, towers, enemies, waves, economy
-js/models.js             low-poly three.js models from primitives
-js/assets.js             texture loading and cache
-js/game.js               engine: world, combat, waves, UI, save, audio, debug API
-js/three.min.js          local three.js r128
-js/pwa.js                service worker registration, update + install prompts
-assets/                  textures, generated menu art, fonts, favicon
-icons/                   PWA icons (192, 512, maskable, Apple touch)
-tools/gen_assets.py      deterministic PIL asset generator
-docs/                    README screenshots
+```
+index.html            Seite, HUD und Overlays
+css/style.css         Gestaltung
+js/main.js            Spiel: Szene, Modelle, Karte, Logik, Eingabe, Ton
+sw.js                 Service Worker (Offline-Cache)
+manifest.webmanifest  PWA-Manifest
+vendor/three/         three.js r170 (MIT) und BufferGeometryUtils
+fonts/                Cinzel und Alegreya Sans (SIL OFL)
+icons/                App-Icons
 ```
 
-## Tuning the game
-
-All balance lives in `js/config.js`:
-
-- `economy` — starting coins, lives, sell rate, first and last wave.
-- `towers` — three levels per tower with damage, range, cooldown, projectile speed, splash/slow, upgrade cost.
-- `enemies` — HP, speed, reward, lives lost on a leak, visual scale.
-- `waves` — spawn groups (`type`, `count`, `gap`, `delay`), plus per-wave HP/speed multipliers and an optional boss HP override.
-
-The map is derived from a single `PATH` list; `pathTiles` is rasterised automatically, so moving the path only requires editing those corner points. Movement uses a fixed 1/60 s simulation step and is frame-rate independent.
-
-After changing shipped files, bump `CACHE_VERSION` in `sw.js` (for example `tls-v1.0.1`). Existing players will then see an **Update available** button; nothing reloads until they tap it.
-
-## Development notes
-
-- **Assets:** the menu key art (`assets/art/menu-key.webp`) was generated with the Cloudflare Workers AI image model (FLUX.1 schnell) during the 1.1 update. Textures, particle sprites and icons are drawn deterministically by `tools/gen_assets.py` with Pillow. Run `python tools/gen_assets.py` to regenerate the raster set.
-- **Debug API:** `window.__TLS` exposes `state()`, `startNewRun()`, `place()`, `upgrade()`, `sell()`, `nextWave()`, `advance(seconds)`, `pause()`, `resume()`, `setSpeed(1|2)` and `autoPlay()`. `autoPlay()` runs a scripted bot through all ten waves synchronously and returns a summary; it is used for balance regression checks.
-- **Offline:** the service worker precaches the app shell, three.js, fonts, textures and icons. Navigations fall back to the cached `index.html`. The install handler never calls `skipWaiting`, so updates stay under the player's control.
-- **Save data:** `tls.save.v1` (run progress), `tls.best.v1` (best wave), `tls.sound.v1` (sound preference).
-
-## Credits
-
-- Design, code and code-drawn art: this project.
-- [three.js](https://threejs.org/) r128, MIT License.
-- Baloo 2 and Nunito, SIL Open Font License, served locally as woff2.
+Nach Änderungen an Dateien in `sw.js` die `VERSION` erhöhen, damit installierte Clients die neue Fassung laden.

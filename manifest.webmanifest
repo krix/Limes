@@ -1,35 +1,18 @@
 {
-  "id": "./",
-  "name": "The Last Strawberry",
-  "short_name": "Strawberry",
-  "description": "A cheerful low-poly tower defense. Plant pea shooters, melon catapults and frost flowers to save the last strawberry from snails, wasps and beetles.",
+  "name": "Limes – Tower Defense",
+  "short_name": "Limes",
+  "description": "Halte die römische Grenze: ein 3D-Tower-Defense-Spiel mit three.js.",
+  "lang": "de",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#cdeff0",
-  "theme_color": "#cdeff0",
-  "lang": "en",
-  "dir": "ltr",
-  "categories": ["games", "entertainment"],
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#1b120d",
+  "theme_color": "#2a1610",
+  "categories": ["games"],
   "icons": [
-    {
-      "src": "icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
