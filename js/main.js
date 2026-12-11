@@ -76,10 +76,14 @@ VC.onBeforeCompile=sh=>{sh.uniforms.uAtlas={value:TX.atlas};
  #endif
  vWP=(modelMatrix*dwp).xyz;vWN=normalize(nm*objectNormal);`);
  sh.fragmentShader='uniform sampler2D uAtlas;varying float vMid;varying vec3 vWP;varying vec3 vWN;\nvec3 atl(vec2 uv,vec2 o,vec2 gx,vec2 gy){vec2 f=fract(uv);return textureGrad(uAtlas,o+.5*(.015+.97*f),gx*.485,gy*.485).rgb;}\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
- {float id=max(floor(vMid+.5)-1.,0.);vec2 o=vec2(mod(id,2.),1.-floor(id*.5+.01))*.5;float sc=id<.5?.42:id<1.5?.55:id<2.5?.75:.5;
+ {float id=max(floor(vMid+.5)-1.,0.);vec2 o=vec2(mod(id,2.),1.-floor(id*.5+.01))*.5;float sc=id<.5?.42:id<1.5?.55:id<2.5?.34:.5;
   vec3 dx=dFdx(vWP)*sc,dy=dFdy(vWP)*sc;
-  vec3 w=pow(abs(normalize(vWN)),vec3(4.));w/=w.x+w.y+w.z;vec3 p=vWP*sc;
+  vec3 fn=cross(dFdx(vWP),dFdy(vWP));fn=dot(fn,fn)>1e-12?normalize(fn):normalize(vWN);
+  vec3 w=pow(abs(fn),vec3(6.));w/=w.x+w.y+w.z;vec3 p=vWP*sc;
   vec3 d=atl(p.zy,o,dx.zy,dy.zy)*w.x+atl(p.xz,o,dx.xz,dy.xz)*w.y+atl(p.xy,o,dx.xy,dy.xy)*w.z;
+  vec3 rt=vec3(-fn.z,0.,fn.x);rt=dot(rt,rt)>1e-4?normalize(rt):vec3(1.,0.,0.);vec3 rb=normalize(cross(fn,rt));
+  vec3 dr=atl(vec2(dot(p,rt),dot(p,rb)),o,vec2(dot(dx,rt),dot(dx,rb)),vec2(dot(dy,rt),dot(dy,rb)));
+  float isR=step(1.5,id)*step(id,2.5);d=mix(d,clamp((dr-.5)*1.6+.5,0.,1.),isR);
   diffuseColor.rgb*=mix(vec3(1.),d*2.,step(.5,vMid));}`)};
 const GHOST=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,transparent:true,opacity:.5,depthWrite:false});
 function M(parts,shadow=true){const m=new THREE.Mesh(mergeGeometries(parts),VC);m.castShadow=shadow;m.receiveShadow=true;return m}
@@ -164,8 +168,8 @@ const TREES={
  const tuft=G([P(Cone(.07,.55,3),'#6f9a3a',[0,.27,0],[0,0,.15]),P(Cone(.07,.45,3),'#82ab45',[.08,.22,.05],[.2,0,-.3]),P(Cone(.06,.5,3),'#5e8a32',[-.07,.25,-.04],[-.2,0,.3])]);
  for(let k=0;k<7000&&grass.length<1800;k++){const x=-50+srand()*100,z=-38+srand()*76,dp=pathDist(x,z);if(dp<1.8||Math.abs(x-riverX(z))<2.6||Math.max(Math.abs(x-FX),Math.abs(z-FZ))<6)continue;grass.push({x,y:H(x,z,dp),z,r:srand()*6,s:.7+srand()*.8,b:.75+srand()*.4})}
  inst(tuft,grass,false,windMat(.16));
- for(let k=0;k<3000&&flowers.length<500;k++){const x=-30+srand()*62,z=-22+srand()*44,dp=pathDist(x,z);if(dp<2||Math.abs(x-riverX(z))<3)continue;flowers.push({x,y:H(x,z,dp)+.32,z,s:.6+srand()*.6,b:1})}
- const fl=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.08,0),new THREE.MeshStandardMaterial({flatShading:true,roughness:.6}),flowers.length);
+ for(let k=0;k<3000&&flowers.length<500;k++){const x=-30+srand()*62,z=-22+srand()*44,dp=pathDist(x,z);if(dp<2||Math.abs(x-riverX(z))<3||Math.max(Math.abs(x-FX),Math.abs(z-FZ))<8)continue;flowers.push({x,y:H(x,z,dp)+.14,z,s:.45+srand()*.4,b:1})}
+ const fl=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.08,0),new THREE.MeshStandardMaterial({flatShading:true,roughness:1}),flowers.length);
  const fc=['#d8352a','#f2efe2','#f0c84a','#c66bd0'].map(c=>new THREE.Color(c));
  flowers.forEach((o,i)=>{fl.setMatrixAt(i,_m.compose(_v.set(o.x,o.y,o.z),_q.identity(),_s.setScalar(o.s)));fl.setColorAt(i,fc[Math.floor(srand()*4)])});scene.add(fl);
  // Palisade am Fluss: der Limes, an der Furt durchbrochen
@@ -201,6 +205,16 @@ function banner(parent,x,y,z,s=1,ry=0){const pole=M([P(Cyl(.04,.04,2.2*s,5),'#5a
  for(const z of [-1.9,1.9]){p.push(P(Box(1.9,3.8,1.9),st2,[-S/2,1.9,z]),P(Cone(1.6,1.3,4),roof,[-S/2,4.45,z],[0,Math.PI/4,0]),P(Box(.06,.5,.3),'#2a1d14',[-S/2-.96,2.8,z]))}
  p.push(P(Box(1.2,.9,2.4),st2,[-S/2,3.1,0]),P(Box(.12,2.5,1.1),'#4a301b',[-S/2-.15,1.25,-.62],[0,.5,0]),P(Box(.12,2.5,1.1),'#4a301b',[-S/2-.15,1.25,.62],[0,-.5,0]));
  p.push(P(Cyl(.35,.45,.9,8),'#6a5a48',[-S/2-1.3,.45,-2.1]),P(Cyl(.35,.45,.9,8),'#6a5a48',[-S/2-1.3,.45,2.1]));
+ const gab=(w,h,d,col,pos,ry=0)=>{const sh=new THREE.Shape([new THREE.Vector2(-w/2,0),new THREE.Vector2(w/2,0),new THREE.Vector2(0,h)]);const ge=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false});ge.translate(0,0,-d/2);ge.deleteAttribute('uv');return P(ge,col,pos,[0,ry,0])};
+ const house=(x,z,l,wd,hh,ry,wall)=>{const c=Math.cos(ry),s2=Math.sin(ry),R=(a,b)=>[x+a*c+b*s2,z-a*s2+b*c];
+  p.push(P(Box(l,hh,wd),wall,[x,hh/2,z],[0,ry,0]),gab(wd+.1,.62,l-.02,wall,[x,hh,z],ry+Math.PI/2));
+  const rh=.62,ang=Math.atan2(rh,wd/2),sl=Math.hypot(rh,wd/2)+.2;
+  for(const sd of [-1,1]){const [px,pz]=R(0,sd*(wd/4+.05));p.push(P(Box(l+.3,.09,sl),roof,[px,hh+rh/2+.02,pz],[sd*ang,ry,0,'YXZ']))}
+  for(let i=-l/2+.6;i<l/2-.3;i+=.9){const [px,pz]=R(i,wd/2+.01);p.push(P(Box(.26,.36,.04),'#2a1d14',[px,hh*.6,pz],[0,ry,0]))}};
+ house(.7,-3.05,5.4,1.6,1.35,0,'#e2d6bd');house(.7,3.05,5.4,1.6,1.35,Math.PI,'#e2d6bd');
+ house(3.05,0,2.6,1.9,1.7,-Math.PI/2,'#efe6d2');
+ p.push(P(Box(.5,.36,.5),'#6e4b2f',[-1.7,.18,-1.9],[0,.3,0]),P(Box(.42,.3,.42),'#8a6a3a',[-1.25,.15,-2.05],[0,-.2,0]),P(Cyl(.2,.2,.5,8),'#6b4b33',[-1.5,.25,1.95]),P(Cyl(.2,.2,.5,8),'#6b4b33',[-1.05,.25,2.05]));
+ p.push(P(Cyl(.45,.5,.45,10),'#bdb39f',[.6,.22,0]),P(Box(.06,.9,.06),'#5a3d24',[.2,.67,0]),P(Box(.06,.9,.06),'#5a3d24',[1,.67,0]),P(Box(.9,.06,.08),'#5a3d24',[.6,1.1,0]));
  g.add(M(p));scene.add(g);
  fires.push(new THREE.Vector3(FX-S/2-1.3,1.0,FZ-2.1),new THREE.Vector3(FX-S/2-1.3,1.0,FZ+2.1));
  banner(g,-S/2-.95,3.8,-1.9,1,-Math.PI/2);banner(g,-S/2-.95,3.8,1.9,1,-Math.PI/2);banner(g,S/2,4.3,-S/2,1.1,-Math.PI/2);
