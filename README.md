@@ -30,10 +30,12 @@ Seite über HTTPS öffnen, dann im Browsermenü „Zum Startbildschirm hinzufüg
 | Karte verschieben | Linke Maustaste ziehen | Ein Finger ziehen |
 | Drehen | Rechte Maustaste ziehen, `Q` / `E` | – |
 | Zoomen | Mausrad | Zwei Finger |
-| Turm wählen | `1` `2` `3` oder Karte unten | Karte unten antippen |
+| Turm wählen | `1` bis `4` oder Karte unten | Karte unten antippen |
 | Turm bauen | Feld neben der Straße anklicken | Feld antippen |
 | Turm aufwerten | Turm anklicken, dann `U` oder Knopf | Turm antippen |
-| Welle starten | `Leertaste` | Knopf unten rechts |
+| Welle starten oder früh rufen | `Leertaste` | Knopf unten rechts |
+| Zielwahl des Turms | Turm anklicken, dann `T` oder Knopf | Turm antippen |
+| Pause | `P` | Knopf oben rechts |
 | Tempo 1× / 2× / 3× | `F` | Knopf oben rechts |
 | Ton an/aus | `M` | Knopf oben rechts |
 
@@ -44,8 +46,11 @@ Seite über HTTPS öffnen, dann im Browsermenü „Zum Startbildschirm hinzufüg
 | **Sagittarii** (Bogenschützen) | 60 | Schnell, billig, schwach gegen Schilde |
 | **Scorpio** (Ballista) | 110 | Bolzen durchschlagen mehrere Gegner, große Reichweite |
 | **Onager** (Katapult) | 160 | Brandgeschosse mit Flächenschaden, Mindestreichweite |
+| **Aquila** (Standarte) | 90 | Schießt nicht, gibt Türmen in der Nähe +20 bis +40 % Schaden und halb so viel Tempo |
 
-Jeder Turm hat drei Stufen. Verkaufen bringt 70 % der Investition zurück.
+Jeder Turm hat drei Stufen. Verkaufen bringt 70 % der Investition zurück. Angreifende Türme haben eine Zielwahl: vorderster, stärkster oder nächster Gegner.
+
+Ist die letzte Gruppe einer Welle auf dem Feld, kann die nächste Welle früh gerufen werden; das bringt den Sold sofort plus 15 Denare. Nach dem Sieg in Welle 15 geht es auf Wunsch im Endlosmodus weiter. Der Rekord wird im Browser gespeichert.
 
 ## Gegner
 
@@ -54,6 +59,7 @@ Jeder Turm hat drei Stufen. Verkaufen bringt 70 % der Investition zurück.
 | **Krieger** | Standard |
 | **Berserker** | Schnell, wenig Leben |
 | **Schildwall** | Langsam, viel Leben, Pfeile prallen größtenteils ab |
+| **Reiter** | Ab Welle 6, schnell und zäh |
 | **Häuptling** | Boss in jeder fünften Welle, kostet 5 Leben |
 
 ## Aufbau

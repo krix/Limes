@@ -26,6 +26,7 @@
     <div class="pill" title="Leben des Kastells"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#b8402c" stroke="#e3b95e" stroke-width="1.6"/><path d="M12 6v12M8 10h8" stroke="#e3b95e" stroke-width="1.6"/></svg><span id="lives">20</span></div>
     <div class="pill"><small>Welle</small><span id="wave">0 / 15</span></div>
     <div class="sp"></div>
+    <button class="pill btn" id="pause" title="Pause (P)">Pause</button>
     <button class="pill btn" id="spd" title="Spieltempo (F)">1×</button>
     <button class="pill btn" id="mute" title="Ton (M)">Ton an</button>
   </div>
@@ -33,6 +34,7 @@
   <div id="sel" hidden>
     <h3 id="sName"></h3><div class="lv" id="sLv"></div>
     <dl id="sStats"></dl>
+    <button class="mode" id="sMode" title="Zielwahl (T)"></button>
     <div class="row"><button class="up" id="sUp"></button><button id="sSell"></button></div>
   </div>
   <div id="hint">Wähle unten einen Turm und setze ihn neben die Straße</div>
@@ -42,12 +44,13 @@
   <h1>LIMES</h1>
   <div class="sub">Germania Superior, 162 n. Chr.</div>
   <p>Die Stämme haben den Fluss überquert und die Palisade durchbrochen. Baue Türme entlang der Straße und halte das Kastell fünfzehn Wellen lang.</p>
-  <div class="legend"><span><b>Ziehen</b> verschiebt</span><span><b>Rechts ziehen</b> dreht</span><span><b>Mausrad</b> zoomt</span><span><b>1 2 3</b> Türme</span></div>
+  <div class="legend"><span><b>Ziehen</b> verschiebt</span><span><b>Rechts ziehen</b> dreht</span><span><b>Mausrad</b> zoomt</span><span><b>1–4</b> Türme</span><span><b>P</b> Pause</span></div>
   <button class="go" id="start">Zur Grenze</button>
+  <div class="best" id="best"></div>
 </div></div>
 <div class="ov" id="end" hidden><div class="box">
   <h2 id="eT"></h2><p id="eP"></p>
-  <button class="go" id="again">Nochmal</button>
+  <div class="row2"><button class="go" id="endless" hidden>Endlos weiter</button><button class="go" id="again">Nochmal</button></div>
 </div></div>
 
 <script type="module" src="js/main.js"></script>
